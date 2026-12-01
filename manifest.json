@@ -1,0 +1,9 @@
+{
+  "name": "OMNI AI Control Hub",
+  "short_name": "OMNI AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#18110C",
+  "theme_color": "#18110C",
+  "description": "Cross-platform AI automation control center presented by THUNDER.LAB"
+}

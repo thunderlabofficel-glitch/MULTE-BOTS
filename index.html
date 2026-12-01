@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#18110C" />
+  <title>OMNI AI - Control Hub</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="opening-overlay" aria-hidden="true">
+    <div id="ascii-rain-wrap" class="ascii-rain-bg">
+      <canvas id="ascii-rain-canvas"></canvas>
+    </div>
+    <canvas id="particle-field"></canvas>
+    <div class="ambient-aura"></div>
+    <div class="shockwave-ring" id="shockwaveRing"></div>
+
+    <div class="opening-stage">
+      <div class="mark-group" id="markGroup">
+        <span class="mark-stem"></span>
+        <span class="mark-dot"></span>
+      </div>
+
+      <div class="hero-title" id="heroTitle">OMNI AI</div>
+
+      <div class="credit-wrap" id="creditWrap">
+        <span class="credit-text">PRESENTED BY THUNDER.LAB</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-logo">OMNI AI <span>// STUDIO</span></div>
+      <div class="status-pill" id="apiStatus">Connecting...</div>
+    </header>
+
+    <nav class="top-tabs" aria-label="Primary Pages">
+      <button type="button" class="tab-btn active" data-page="page-home">Home</button>
+      <button type="button" class="tab-btn" data-page="page-brain">AI Brain</button>
+      <button type="button" class="tab-btn" data-page="page-channels">Channels</button>
+      <button type="button" class="tab-btn" data-page="page-pass">Pass &amp; Quota</button>
+    </nav>
+
+    <main class="views-container">
+      <section class="page-view active" id="page-home">
+        <div class="card-grid">
+          <article class="card">
+            <h2>Active Pass</h2>
+            <div class="big-stat" id="homeIntervalStat">30 MIN</div>
+            <p class="muted">YouTube &amp; Instagram polling interval based on your active pass.</p>
+          </article>
+
+          <article class="card">
+            <h2>Quick Actions</h2>
+            <div class="btn-row">
+              <button type="button" class="btn-amber" id="quickSaveBtn">Sync &amp; Save</button>
+              <button type="button" class="btn-sage" id="replayIntroBtn">Replay Opening</button>
+            </div>
+            <p class="muted top-gap">Jump to <strong>AI Brain</strong> to edit bot personality or <strong>Pass &amp; Quota</strong> to change timer.</p>
+          </article>
+        </div>
+
+        <article class="card top-gap">
+          <h2>Channel Overview</h2>
+          <div class="summary-strip" id="homeSummaryStrip">
+            <div class="mini-box"><span>Discord</span><strong id="sumDiscord">ON</strong></div>
+            <div class="mini-box"><span>WhatsApp</span><strong id="sumWhatsapp">ON</strong></div>
+            <div class="mini-box"><span>YouTube</span><strong id="sumYoutube">OFF</strong></div>
+            <div class="mini-box"><span>Instagram</span><strong id="sumInstagram">OFF</strong></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="page-view" id="page-brain">
+        <article class="card">
+          <h2>AI Brain &amp; Custom Prompt</h2>
+
+          <label for="cfgBrand">Brand / Channel / Business Name</label>
+          <input type="text" id="cfgBrand" placeholder="Enter your brand or creator name" />
+
+          <label for="cfgPrompt">System Prompt &amp; Reply Rules</label>
+          <textarea
+            id="cfgPrompt"
+            placeholder="Write instructions, tone, key facts, and response rules for your AI..."
+          ></textarea>
+
+          <div class="btn-row">
+            <button type="button" class="btn-amber" id="saveBrainBtn">Save AI Brain</button>
+          </div>
+          <div class="status-msg" id="saveMsg"></div>
+        </article>
+      </section>
+
+      <section class="page-view" id="page-channels">
+        <article class="card">
+          <h2>Connected Platforms</h2>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Discord Bot</strong>
+              <p class="muted">Real-time server &amp; DM automation</p>
+            </div>
+            <input type="checkbox" id="cfgDiscord" checked />
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>WhatsApp Bot <span class="pill-tag" id="cfgWaStatus">Checking...</span></strong>
+              <p class="muted">Baileys session &amp; auto-reply status</p>
+            </div>
+            <input type="checkbox" id="cfgWhatsapp" checked />
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>YouTube Comments <span class="pill-tag" id="cfgYtInterval">30m</span></strong>
+              <p class="muted">Pass-scheduled comment check</p>
+            </div>
+            <input type="checkbox" id="cfgYoutube" />
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Instagram <span class="pill-tag" id="cfgIgInterval">30m</span></strong>
+              <p class="muted">Pass-scheduled message &amp; comment sync</p>
+            </div>
+            <input type="checkbox" id="cfgInstagram" />
+          </div>
+
+          <div class="btn-row top-gap">
+            <button type="button" class="btn-amber" id="saveChannelsBtn">Update Channels</button>
+          </div>
+          <div class="status-msg" id="channelMsg"></div>
+        </article>
+      </section>
+
+      <section class="page-view" id="page-pass">
+        <article class="card">
+          <h2>Pass-Based Polling Interval</h2>
+          <label for="passInterval">Select Pass Tier</label>
+          <select id="passInterval">
+            <option value="30">Free Pass - Every 30 Minutes</option>
+            <option value="25">Creator Pass - Every 25 Minutes</option>
+            <option value="15">Pro Pass - Every 15 Minutes</option>
+          </select>
+          <p class="muted">
+            Har 1-2 minute polling ke bajay pass ke hisaab se (25-30 min+) check karne se YouTube aur Instagram API quotas safe rehte hain.
+          </p>
+
+          <div class="btn-row top-gap">
+            <button type="button" class="btn-sage" id="savePassBtn">Apply Pass Timer</button>
+          </div>
+          <div class="status-msg" id="passMsg"></div>
+        </article>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mob-btn active" data-page="page-home">Home</button>
+      <button type="button" class="mob-btn" data-page="page-brain">AI Brain</button>
+      <button type="button" class="mob-btn" data-page="page-channels">Channels</button>
+      <button type="button" class="mob-btn" data-page="page-pass">Pass</button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
