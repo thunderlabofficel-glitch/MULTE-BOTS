@@ -1,171 +1,222 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#18110C" />
-  <title>OMNI AI - Control Hub</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F6F6FF" />
+<title>OMNI AI by THUNDER.LAB</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Playfair+Display:ital,wght@0,700;1,600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;1,700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="opening-overlay" aria-hidden="true">
-    <div id="ascii-rain-wrap" class="ascii-rain-bg">
-      <canvas id="ascii-rain-canvas"></canvas>
-    </div>
-    <canvas id="particle-field"></canvas>
-    <div class="ambient-aura"></div>
-    <div class="shockwave-ring" id="shockwaveRing"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></symbol>
+</svg>
 
-    <div class="opening-stage">
-      <div class="mark-group" id="markGroup">
-        <span class="mark-stem"></span>
-        <span class="mark-dot"></span>
+<!-- ================= AUTH ================= -->
+<div class="auth" id="auth" data-mode="light">
+  <section class="scr card-scr on" data-s="card">
+    <div class="card-auth right" id="card">
+      <div class="panel"></div><div class="corner"></div><div class="corner c2"></div>
+
+      <div class="ptxt pl" data-v="signup"><span class="pill">THUNDER.LAB</span><h2>Welcome!</h2><p>We're delighted to have you here. Create your account in seconds and let OMNI AI answer your audience for you.</p></div>
+      <div class="ptxt pl" data-v="forgot"><span class="pill">ACCOUNT RECOVERY</span><h2>No worries.</h2><p>It happens to everyone. We'll email you a code so you can choose a new password.</p></div>
+      <div class="ptxt pr on" data-v="signin"><span class="pill">THUNDER.LAB</span><h2>Welcome<br>Back!</h2><p>We're delighted to have you back. Sign in to see what your AI replied while you were away.</p></div>
+
+      <div class="forms">
+        <section class="fm r" data-v="signup">
+          <span class="eyebrow">New membership</span><h3>Register</h3>
+          <form id="signupForm" novalidate>
+            <div class="f"><input id="sName" type="text" placeholder=" " autocomplete="username" required /><label for="sName">Username</label></div>
+            <div class="f"><input id="sEmail" type="email" placeholder=" " autocomplete="email" required /><label for="sEmail">Email address</label></div>
+            <div class="f"><input id="sPass" type="password" placeholder=" " autocomplete="new-password" required /><label for="sPass">Password</label><button type="button" class="show">SHOW</button></div>
+            <p class="hint">Use 8 characters or more, with a letter and a number.</p>
+            <label class="chk"><input id="sConsent" type="checkbox" /><span>I agree that OMNI AI collects and uses my email address to verify my account, recover my password and send me official messages. I have read the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+            <p class="err" role="alert"></p>
+            <button class="btn-g green" type="submit">Create account</button>
+          </form>
+          <p class="sw">Already have an account? <button class="glink" data-go="signin">Sign in</button></p>
+        </section>
+
+        <section class="fm r" data-v="forgot">
+          <span class="eyebrow">Account recovery</span><h3>Reset password</h3>
+          <p class="hint">Enter your account email and we'll send you a 6-digit code.</p>
+          <form id="forgotForm" novalidate>
+            <div class="f"><input id="fEmail" type="email" placeholder=" " autocomplete="email" required /><label for="fEmail">Email address</label></div>
+            <p class="err" role="alert"></p><button class="btn-g green" type="submit">Send code</button>
+          </form>
+          <p class="sw"><button class="glink" data-go="signin">Back to sign in</button></p>
+        </section>
+
+        <section class="fm l on" data-v="signin">
+          <span class="eyebrow">Members access</span><h3>Sign In</h3>
+          <form id="loginForm" novalidate>
+            <div class="f"><input id="lId" type="text" placeholder=" " autocomplete="username" required /><label for="lId">Username or email</label></div>
+            <div class="f"><input id="lPass" type="password" placeholder=" " autocomplete="current-password" required /><label for="lPass">Password</label><button type="button" class="show">SHOW</button></div>
+            <button type="button" class="glink right" data-go="forgot">Forgot password?</button>
+            <p class="err" role="alert"></p>
+            <button class="btn-g green" type="submit">Sign in</button>
+          </form>
+          <p class="sw">New to OMNI AI? <button class="glink" data-go="signup">Create an account</button></p>
+        </section>
       </div>
-
-      <div class="hero-title" id="heroTitle">OMNI AI</div>
-
-      <div class="credit-wrap" id="creditWrap">
-        <span class="credit-text">PRESENTED BY THUNDER.LAB</span>
-      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="app-shell" id="appShell">
-    <header class="topbar">
-      <div class="brand-logo">OMNI AI <span>// STUDIO</span></div>
-      <div class="status-pill" id="apiStatus">Connecting...</div>
-    </header>
+  <section class="scr dk" data-s="age"><div class="gp"><div class="gic">🎂</div><h2>Your <em>age</em></h2>
+    <p class="gsub">Choose your birth month and year. We keep only the month and the year, never the day.</p>
+    <form id="ageForm" novalidate>
+      <div class="two"><select id="aMonth" aria-label="Birth month"></select><select id="aYear" aria-label="Birth year"></select></div>
+      <p class="note">OMNI AI is for people aged 18 and above.</p>
+      <label class="chk dkc"><input id="aConfirm" type="checkbox" /><span>I confirm that I am 18 years old or older.</span></label>
+      <p class="err" role="alert"></p><button class="btn-g gold" type="submit">Continue →</button>
+    </form>
+    <button class="glink gl" data-go="signup">Go back</button>
+  </div></section>
 
-    <nav class="top-tabs" aria-label="Primary Pages">
-      <button type="button" class="tab-btn active" data-page="page-home">Home</button>
-      <button type="button" class="tab-btn" data-page="page-brain">AI Brain</button>
-      <button type="button" class="tab-btn" data-page="page-channels">Channels</button>
-      <button type="button" class="tab-btn" data-page="page-pass">Pass &amp; Quota</button>
+  <section class="scr dk" data-s="otp"><div class="gp"><div class="gic">🔑</div><h2>Verify <em>OTP</em></h2>
+    <p class="gsub">Enter the 6-digit security code sent to <b id="otpTo"></b></p>
+    <form id="otpForm" novalidate>
+      <div class="otp" id="otpBoxes"></div>
+      <div class="f dkf" id="npWrap" hidden><input id="npPass" type="password" placeholder=" " autocomplete="new-password" /><label for="npPass">New password</label></div>
+      <p class="gsub sm">Didn't receive the code? <span id="resendWrap"></span></p>
+      <p class="err" role="alert"></p><button class="btn-g gold" id="otpBtn" type="submit">Verify &amp; Proceed →</button>
+    </form>
+    <p class="gsub sm">Wrong email? <button class="glink" id="otpBack">Go back</button></p>
+  </div></section>
+
+  <section class="scr dk" data-s="terms"><div class="gp"><div class="gic">🛡️</div><h2>Before you <em>enter</em></h2>
+    <div class="msg"><small>OFFICIAL MESSAGE · THUNDER.LAB</small>
+      <p>Welcome to OMNI AI, an AI reply assistant by THUNDER.LAB. Its answers can be wrong, so please check important things yourself.</p>
+      <p>We use your verified email only to sign you in, recover your password and send you official messages about your account. Comments and messages from the channels you connect are sent to an AI provider (Google Gemini) so it can write the replies.</p>
+      <p>You are responsible for the accounts you connect and for following the rules of YouTube, Instagram, Discord and WhatsApp. Please read the Terms &amp; Conditions and the Privacy Policy before you continue.</p></div>
+    <div class="two"><button type="button" class="btn-o" data-open="terms">READ TERMS</button><button type="button" class="btn-o" data-open="privacy">READ PRIVACY</button></div>
+    <label class="chk dkc"><input id="tAgree" type="checkbox" /><span>I have read and agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms &amp; Conditions</a> and the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    <p class="err" role="alert"></p><button class="btn-g gold" id="termsBtn" type="button">Enter OMNI AI →</button>
+  </div></section>
+</div>
+
+<div class="boot" id="boot" hidden><div class="bt">OMNI AI</div><small>THUNDER.LAB</small><div class="bbar"><i id="bootFill"></i></div><pre id="bootLog"></pre></div>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app" hidden>
+  <aside class="rail">
+    <div class="logo"><span class="bolt-ic">⚡</span><div><strong>OMNI AI</strong><small id="brandBadge">THUNDER.LAB</small></div></div>
+    <nav>
+      <button class="nav-btn active" data-tab="home">Overview</button>
+      <button class="nav-btn" data-tab="channels">Connections</button>
+      <button class="nav-btn" data-tab="activity">Activity</button>
     </nav>
+    <div class="me"><div class="avatar" id="meAvatar">U</div><div class="meinfo"><strong id="meName">User</strong><small id="meEmail"></small></div><button class="btn-a sm" id="logoutBtn" data-fx="バイバイ!">Log out</button></div>
+  </aside>
 
-    <main class="views-container">
-      <section class="page-view active" id="page-home">
-        <div class="card-grid">
-          <article class="card">
-            <h2>Active Pass</h2>
-            <div class="big-stat" id="homeIntervalStat">30 MIN</div>
-            <p class="muted">YouTube &amp; Instagram polling interval based on your active pass.</p>
-          </article>
+  <main class="main">
+    <header class="topbar"><strong id="mobileSubTitle">THUNDER.LAB</strong><button class="btn-a sm" id="quickSyncBtn" data-fx="シュッ!">Sync now</button></header>
 
-          <article class="card">
-            <h2>Quick Actions</h2>
-            <div class="btn-row">
-              <button type="button" class="btn-amber" id="quickSaveBtn">Sync &amp; Save</button>
-              <button type="button" class="btn-sage" id="replayIntroBtn">Replay Opening</button>
+    <section class="pane active" id="tab-home">
+      <div class="hero">
+        <div class="hero-t"><h2 id="greeting">Hello</h2><p>Your AI is replying on <b id="activeCount">4 / 4</b> channels and checks for new comments every <b id="intervalDisplay">25 min</b>.</p></div>
+        <div class="scan" id="scan">
+          <button class="btn-a primary" id="pollNowBtn" data-fx="ズギャ!">Check for new comments</button>
+          <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+          <span class="tag" id="barTag">Ready</span>
+        </div>
+      </div>
+
+      <h3 class="sec">Channels</h3>
+      <div class="list">
+        <label class="row-card"><span class="glyph yt">YT</span><div><strong>YouTube comments</strong><small>Reply to new comments on your videos</small></div><input class="tg" type="checkbox" id="toggleYoutube" checked /></label>
+        <label class="row-card"><span class="glyph ig">IG</span><div><strong>Instagram comments</strong><small>Reply on posts and reels</small></div><input class="tg" type="checkbox" id="toggleInstagram" checked /></label>
+        <label class="row-card"><span class="glyph dc">DC</span><div><strong>Discord bot</strong><small>Replies to !omni and @mentions</small></div><input class="tg" type="checkbox" id="toggleDiscord" checked /></label>
+        <label class="row-card"><span class="glyph wa">WA</span><div><strong>WhatsApp</strong><small>Incoming chats · <span id="waQuickState">Checking</span></small></div><input class="tg" type="checkbox" id="toggleWhatsapp" checked /></label>
+      </div>
+    </section>
+
+    <section class="pane" id="tab-channels">
+      <div class="head-row">
+        <div><h2 class="title">Connections hub</h2><p class="sub">Link every platform and tune your AI in one place.</p></div>
+        <button class="btn-a sm" id="refreshAllBtn" data-fx="シュッ!">Refresh status</button>
+      </div>
+
+      <div class="hub">
+        <div class="grid conns">
+          <div class="card">
+            <div class="chead"><span class="glyph yt">YT</span><h3>YouTube</h3><span class="st" id="ytBadge">Checking</span></div>
+            <p>Link your Google account so OMNI AI can answer comments on your videos.</p>
+            <button class="btn-a primary" id="ytConnectBtn" data-fx="ドン!">Connect YouTube</button>
+          </div>
+
+          <div class="card">
+            <div class="chead"><span class="glyph ig">IG</span><h3>Instagram</h3><span class="st" id="igBadge">Checking</span></div>
+            <p>Link a Business or Creator profile for automatic comment replies.</p>
+            <button class="btn-a primary" id="igConnectBtn" data-fx="ドン!">Connect Instagram</button>
+          </div>
+
+          <div class="card">
+            <div class="chead"><span class="glyph dc">DC</span><h3>Discord</h3><span class="st" id="dcBadge">Checking</span></div>
+            <p>Add the LIGHTNING bot to your server, then chat with it using !omni or an @mention.</p>
+            <div class="actions">
+              <button class="btn-a primary" id="dcInviteBtn" data-fx="ドン!">Add bot to server</button>
+              <button class="btn-a" id="copyDiscordCmdBtn" data-fx="パッ!">Copy test command</button>
             </div>
-            <p class="muted top-gap">Jump to <strong>AI Brain</strong> to edit bot personality or <strong>Pass &amp; Quota</strong> to change timer.</p>
-          </article>
+            <small id="dcNote" hidden>The invite link isn't set yet. Add DISCORD_INVITE_URL on the server.</small>
+          </div>
+
+          <div class="card wa-card" id="waCard" data-state="wait">
+            <div class="chead"><span class="glyph wa">WA</span><h3>WhatsApp</h3><span class="st" id="waBadge">Checking</span></div>
+            <div class="wa-body">
+              <div class="qr-box" id="waQrBox" data-state="wait" aria-live="polite">
+                <img id="waQrImg" alt="WhatsApp link QR code" />
+                <div class="qr-ph" id="waQrPh">Waiting for QR code…</div>
+                <div class="qr-ok"><b>✓</b><span>Linked</span></div>
+              </div>
+              <div class="wa-text">
+                <strong id="waMsg">Waiting for QR code…</strong>
+                <ol class="wa-steps"><li>Open WhatsApp on your phone.</li><li>Go to Settings, then Linked devices.</li><li>Tap Link a device and scan this code.</li></ol>
+                <small id="waLive">The code refreshes by itself. This card switches to Connected after you scan.</small>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <article class="card top-gap">
-          <h2>Channel Overview</h2>
-          <div class="summary-strip" id="homeSummaryStrip">
-            <div class="mini-box"><span>Discord</span><strong id="sumDiscord">ON</strong></div>
-            <div class="mini-box"><span>WhatsApp</span><strong id="sumWhatsapp">ON</strong></div>
-            <div class="mini-box"><span>YouTube</span><strong id="sumYoutube">OFF</strong></div>
-            <div class="mini-box"><span>Instagram</span><strong id="sumInstagram">OFF</strong></div>
-          </div>
-        </article>
-      </section>
+        <form class="card form" id="configForm">
+          <h3>AI settings</h3>
+          <div class="field"><label for="brandInput">Brand name</label><input type="text" id="brandInput" required /></div>
+          <div class="field"><label>Tone presets</label>
+            <div class="chips">
+              <button type="button" class="chip" data-preset="friendly">Warm and helpful</button>
+              <button type="button" class="chip" data-preset="hinglish">Natural Hinglish</button>
+              <button type="button" class="chip" data-preset="sales">Sales and support</button>
+            </div></div>
+          <div class="field"><label for="promptInput">Instructions for the AI</label><textarea id="promptInput" rows="5"></textarea></div>
+          <div class="field"><label for="intervalRange">Check for new comments every</label>
+            <div class="rng"><output class="bub" id="intervalBubble">25 min</output><input type="range" id="intervalRange" min="10" max="60" step="5" value="25" /></div></div>
+          <button type="submit" class="btn-a primary" data-fx="ズギャ!">Save changes</button>
+        </form>
+      </div>
+    </section>
 
-      <section class="page-view" id="page-brain">
-        <article class="card">
-          <h2>AI Brain &amp; Custom Prompt</h2>
+    <section class="pane" id="tab-activity">
+      <div class="head-row"><div><h2 class="title">Activity</h2><p class="sub">Recent syncs and changes.</p></div><button class="btn-a" id="activitySyncBtn" data-fx="シュッ!">Check now</button></div>
+      <div class="list" id="activityFeed"><div class="feed-item"><i></i><div><strong>No activity yet</strong><small>Run a check to see replies appear here.</small></div></div></div>
+    </section>
+  </main>
 
-          <label for="cfgBrand">Brand / Channel / Business Name</label>
-          <input type="text" id="cfgBrand" placeholder="Enter your brand or creator name" />
+  <nav class="dock" aria-label="Main">
+    <button class="nav-btn active" data-tab="home">Overview</button>
+    <button class="nav-btn" data-tab="channels">Connections</button>
+    <button class="nav-btn" data-tab="activity">Activity</button>
+  </nav>
+</div>
 
-          <label for="cfgPrompt">System Prompt &amp; Reply Rules</label>
-          <textarea
-            id="cfgPrompt"
-            placeholder="Write instructions, tone, key facts, and response rules for your AI..."
-          ></textarea>
-
-          <div class="btn-row">
-            <button type="button" class="btn-amber" id="saveBrainBtn">Save AI Brain</button>
-          </div>
-          <div class="status-msg" id="saveMsg"></div>
-        </article>
-      </section>
-
-      <section class="page-view" id="page-channels">
-        <article class="card">
-          <h2>Connected Platforms</h2>
-
-          <div class="toggle-row">
-            <div>
-              <strong>Discord Bot</strong>
-              <p class="muted">Real-time server &amp; DM automation</p>
-            </div>
-            <input type="checkbox" id="cfgDiscord" checked />
-          </div>
-
-          <div class="toggle-row">
-            <div>
-              <strong>WhatsApp Bot <span class="pill-tag" id="cfgWaStatus">Checking...</span></strong>
-              <p class="muted">Baileys session &amp; auto-reply status</p>
-            </div>
-            <input type="checkbox" id="cfgWhatsapp" checked />
-          </div>
-
-          <div class="toggle-row">
-            <div>
-              <strong>YouTube Comments <span class="pill-tag" id="cfgYtInterval">30m</span></strong>
-              <p class="muted">Pass-scheduled comment check</p>
-            </div>
-            <input type="checkbox" id="cfgYoutube" />
-          </div>
-
-          <div class="toggle-row">
-            <div>
-              <strong>Instagram <span class="pill-tag" id="cfgIgInterval">30m</span></strong>
-              <p class="muted">Pass-scheduled message &amp; comment sync</p>
-            </div>
-            <input type="checkbox" id="cfgInstagram" />
-          </div>
-
-          <div class="btn-row top-gap">
-            <button type="button" class="btn-amber" id="saveChannelsBtn">Update Channels</button>
-          </div>
-          <div class="status-msg" id="channelMsg"></div>
-        </article>
-      </section>
-
-      <section class="page-view" id="page-pass">
-        <article class="card">
-          <h2>Pass-Based Polling Interval</h2>
-          <label for="passInterval">Select Pass Tier</label>
-          <select id="passInterval">
-            <option value="30">Free Pass - Every 30 Minutes</option>
-            <option value="25">Creator Pass - Every 25 Minutes</option>
-            <option value="15">Pro Pass - Every 15 Minutes</option>
-          </select>
-          <p class="muted">
-            Har 1-2 minute polling ke bajay pass ke hisaab se (25-30 min+) check karne se YouTube aur Instagram API quotas safe rehte hain.
-          </p>
-
-          <div class="btn-row top-gap">
-            <button type="button" class="btn-sage" id="savePassBtn">Apply Pass Timer</button>
-          </div>
-          <div class="status-msg" id="passMsg"></div>
-        </article>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Mobile Navigation">
-      <button type="button" class="mob-btn active" data-page="page-home">Home</button>
-      <button type="button" class="mob-btn" data-page="page-brain">AI Brain</button>
-      <button type="button" class="mob-btn" data-page="page-channels">Channels</button>
-      <button type="button" class="mob-btn" data-page="page-pass">Pass</button>
-    </nav>
-  </div>
-
-  <script src="app.js"></script>
+<div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
 </body>
 </html>

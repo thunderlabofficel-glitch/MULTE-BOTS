@@ -9,12 +9,16 @@
   "dependencies": {
     "@whiskeysockets/baileys": "^6.7.0",
     "axios": "^1.7.0",
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "discord.js": "^14.16.0",
     "dotenv": "^16.4.0",
     "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.8.0",
     "pino": "^9.5.0",
+    "qrcode": "^1.5.4",
     "qrcode-terminal": "^0.12.0"
   }
 }

@@ -7,6 +7,8 @@ const axios = require('axios');
 const path = require('path');
 const pino = require('pino');
 const qrcode = require('qrcode-terminal');
+const QRCode = require('qrcode'); // npm i qrcode  (QR as data URL for the app)
+const crypto = require('crypto');
 const { Client, GatewayIntentBits, Partials } = require('discord.js');
 const {
   default: makeWASocket,
@@ -23,7 +25,15 @@ const IS_RENDER = Boolean(process.env.RENDER || process.env.RENDER_EXTERNAL_URL)
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname)));
+// Serve ONLY the app files. (express.static(__dirname) would expose wa_auth_info/ and the source code.)
+const PUBLIC_FILES = new Set(['index.html', 'style.css', 'app.js', 'manifest.json', 'legal.html']);
+app.get(['/', '/:file'], (req, res, next) => {
+  const f = req.params.file || 'index.html';
+  if (!PUBLIC_FILES.has(f)) return next();
+  res.sendFile(path.join(__dirname, f));
+});
+app.set('trust proxy', 1);
+app.use('/api/auth', require('./auth').router);
 
 function canWriteLocalEnv() {
   if (IS_RENDER) return false;
@@ -249,9 +259,7 @@ app.get('/auth/google/callback', async (req, res) => {
     console.log('YouTube OAuth connected! YT_ACCESS_TOKEN saved.');
     await pollYouTube();
 
-    res.send(
-      '<h2>YouTube OAuth Connected!</h2><p>YT_ACCESS_TOKEN save ho gaya hai aur YouTube live reply active ho gaya hai.</p>'
-    );
+    res.redirect('/?connected=youtube');
   } catch (err) {
     console.error('OAuth token exchange error:', err.response?.data || err.message);
     res.status(500).send('Token exchange mein error aaya, server logs check karo.');
@@ -283,9 +291,75 @@ async function refreshYouTubeTokenIfNeeded() {
   return false;
 }
 
+// --- INSTAGRAM OAUTH (Facebook Login -> Instagram Business/Creator) ---
+const IG_SCOPE = 'instagram_basic,instagram_manage_comments,pages_show_list,pages_read_engagement';
+const igStates = new Map(); // CSRF state -> expiry timestamp
+
+function igRedirectUri(req) {
+  return process.env.IG_REDIRECT_URI || `${getBaseUrl(req)}/auth/instagram/callback`;
+}
+
+app.get('/auth/instagram', (req, res) => {
+  const appId = process.env.META_APP_ID;
+  if (!appId) {
+    return res.status(400).send('<h3>META_APP_ID missing</h3><p>Set <code>META_APP_ID</code> and <code>META_APP_SECRET</code> in the server environment.</p>');
+  }
+  const state = crypto.randomBytes(16).toString('hex');
+  igStates.set(state, Date.now() + 10 * 60 * 1000);
+  for (const [k, exp] of igStates) if (exp < Date.now()) igStates.delete(k);
+
+  res.redirect(
+    'https://www.facebook.com/v21.0/dialog/oauth' +
+    `?client_id=${encodeURIComponent(appId)}` +
+    `&redirect_uri=${encodeURIComponent(igRedirectUri(req))}` +
+    `&state=${state}` +
+    `&scope=${encodeURIComponent(IG_SCOPE)}` +
+    '&response_type=code'
+  );
+});
+
+app.get('/auth/instagram/callback', async (req, res) => {
+  const { code, state, error } = req.query;
+  if (error || !code) return res.status(400).send(`Instagram OAuth failed: ${error || 'No code received'}`);
+  if (!state || !igStates.has(state) || igStates.get(state) < Date.now()) {
+    return res.status(400).send('Instagram OAuth failed: invalid or expired state. Please try again.');
+  }
+  igStates.delete(state);
+
+  try {
+    const graph = 'https://graph.facebook.com/v21.0';
+    const short = await axios.get(`${graph}/oauth/access_token`, {
+      params: { client_id: process.env.META_APP_ID, client_secret: process.env.META_APP_SECRET, redirect_uri: igRedirectUri(req), code }
+    });
+    const long = await axios.get(`${graph}/oauth/access_token`, {
+      params: { grant_type: 'fb_exchange_token', client_id: process.env.META_APP_ID, client_secret: process.env.META_APP_SECRET, fb_exchange_token: short.data.access_token }
+    });
+    const userToken = long.data.access_token;
+
+    const pages = await axios.get(`${graph}/me/accounts`, {
+      params: { fields: 'name,instagram_business_account', access_token: userToken }
+    });
+    const page = (pages.data.data || []).find((p) => p.instagram_business_account && p.instagram_business_account.id);
+    if (!page) {
+      return res.status(400).send('No Instagram Business/Creator account is linked to your Facebook Pages. Link one in Instagram settings and try again.');
+    }
+
+    await saveSecretKey('IG_ACCESS_TOKEN', userToken);
+    await saveSecretKey('IG_USER_ID', page.instagram_business_account.id);
+    console.log('Instagram OAuth connected. IG_USER_ID saved.');
+    res.redirect('/?connected=instagram');
+  } catch (err) {
+    console.error('Instagram OAuth error:', err.response?.data || err.message);
+    res.status(500).send('Instagram token exchange failed. Check the server logs.');
+  }
+});
+
 // --- CONFIG & INSTANT POLL ROUTES ---
 app.get('/api/config', (req, res) => {
-  res.json(activeConfig);
+  res.json({
+    ...activeConfig,
+    discordInviteUrl: process.env.DISCORD_INVITE_URL || ''
+  });
 });
 
 app.post('/api/config', async (req, res) => {
@@ -345,9 +419,43 @@ let waStateInfo = {
   connected: false,
   status: 'Starting Baileys...'
 };
+let waQrString = null;   // latest raw QR string from Baileys
+let waQrDataUrl = null;  // cached PNG data URL for waQrString
 
 app.get('/api/wa-status', (req, res) => {
   res.json(waStateInfo);
+});
+
+// Live QR for the Accounts page. Returns a PNG data URL while WhatsApp is waiting to be linked.
+app.get('/api/wa-qr', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (waStateInfo.connected || !waQrString) {
+      return res.json({ connected: !!waStateInfo.connected, status: waStateInfo.status, qr: null });
+    }
+    if (!waQrDataUrl) {
+      waQrDataUrl = await QRCode.toDataURL(waQrString, { margin: 1, width: 320, errorCorrectionLevel: 'M' });
+    }
+    res.json({ connected: false, status: waStateInfo.status, qr: waQrDataUrl });
+  } catch (err) {
+    console.error('QR render error:', err.message);
+    res.status(500).json({ connected: false, status: 'QR error', qr: null });
+  }
+});
+
+// One call for every platform's live status (used by the Connections Hub).
+app.get('/api/connections', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    youtube: { connected: Boolean(process.env.YT_ACCESS_TOKEN || process.env.YT_REFRESH_TOKEN) },
+    instagram: { connected: Boolean(process.env.IG_ACCESS_TOKEN && process.env.IG_USER_ID) },
+    discord: {
+      connected: typeof discordClient.isReady === 'function' && discordClient.isReady(),
+      inviteUrl: process.env.DISCORD_INVITE_URL || '',
+      bot: discordClient.user ? discordClient.user.tag : 'LIGHTNING'
+    },
+    whatsapp: { connected: !!waStateInfo.connected, status: waStateInfo.status }
+  });
 });
 
 function extractWhatsAppText(msg) {
@@ -386,12 +494,16 @@ async function startWhatsApp() {
       const { connection, lastDisconnect, qr } = update;
 
       if (qr) {
-        waStateInfo = { connected: false, status: 'Scan QR in terminal' };
+        waQrString = qr;
+        waQrDataUrl = null;
+        waStateInfo = { connected: false, status: 'Scan the QR code' };
         console.log('\n=== WhatsApp QR Code (Scan via WhatsApp -> Linked Devices) ===');
         qrcode.generate(qr, { small: true });
       }
 
       if (connection === 'open') {
+        waQrString = null;
+        waQrDataUrl = null;
         waStateInfo = { connected: true, status: 'Connected' };
         console.log('WhatsApp Bot Online (Baileys Connected)');
       } else if (connection === 'close') {
